@@ -1,0 +1,55 @@
+# ============================================================
+# Nova AI Smart Speaker — Python Dependencies
+# Install with: pip install -r requirements.txt
+#
+# Pi 5 Notes:
+#   - PyAudio requires: sudo apt install portaudio19-dev
+#   - rpi_ws281x requires root for PWM: sudo pip install rpi_ws281x
+#   - pyttsx3 requires: sudo apt install espeak-ng
+#   - pydub requires: sudo apt install ffmpeg
+# ============================================================
+
+# ── Core & Config ─────────────────────────────────────────────
+python-dotenv>=1.0.0
+pyyaml>=6.0
+
+# ── Audio I/O ─────────────────────────────────────────────────
+pyaudio>=0.2.14
+numpy>=1.24.0
+webrtcvad>=2.0.10
+pydub>=0.25.1
+pygame>=2.5.0
+
+# ── Wake Word ─────────────────────────────────────────────────
+openwakeword>=0.6.0
+tflite-runtime>=2.14.0        # Required by openWakeWord on ARM
+
+# ── Speech-to-Text ────────────────────────────────────────────
+faster-whisper>=0.10.0        # Local Whisper (default STT)
+# google-cloud-speech>=2.21.0 # Uncomment for Google Cloud STT
+# deepgram-sdk>=3.0.0         # Uncomment for Deepgram STT
+
+# ── AI Providers ──────────────────────────────────────────────
+groq>=0.9.0                   # Groq LPU (default AI — fastest)
+openai>=1.30.0                # OpenAI + Local AI (LM Studio / Ollama)
+google-generativeai>=0.7.0    # Google Gemini
+
+# ── Text-to-Speech ────────────────────────────────────────────
+gTTS>=2.5.0                   # Google TTS (default, free)
+pyttsx3>=2.90                 # Offline TTS fallback
+# elevenlabs>=1.0.0           # Uncomment for ElevenLabs high-quality TTS
+
+# ── Smart Home & Media ────────────────────────────────────────
+requests>=2.31.0              # HTTP calls to Home Assistant
+python-mpd2>=3.1.0            # Music Player Daemon (MPD) control
+yt-dlp>=2024.0.0              # YouTube & YouTube Music audio stream extraction
+
+# ── Hardware (Raspberry Pi only) ──────────────────────────────
+# Uncomment these when running on actual Raspberry Pi hardware:
+# gpiozero>=2.0               # GPIO button control
+# RPi.GPIO>=0.7.1             # Low-level GPIO
+# rpi_ws281x>=5.0.0           # NeoPixel LED ring (install as root)
+# adafruit-circuitpython-neopixel>=6.3.0
+
+# ── Utilities ─────────────────────────────────────────────────
+# No additional deps required — all utils use stdlib

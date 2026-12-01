@@ -1,0 +1,38 @@
+[Unit]
+Description=Nova AI Smart Speaker
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+# Run as the 'nova' user (create with: sudo useradd -m nova)
+# Or change to your actual username if running as yourself
+User=nova
+Group=audio
+
+# Project directory — update this path if different
+WorkingDirectory=/home/nova/nova-speaker
+
+# Python environment — update if using a virtualenv
+ExecStart=/home/nova/nova-speaker/venv/bin/python main.py
+
+# Restart automatically if Nova crashes
+Restart=on-failure
+RestartSec=5s
+StartLimitBurst=5
+StartLimitInterval=60s
+
+# Environment
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/home/nova/nova-speaker/.env
+
+# Graceful shutdown
+KillSignal=SIGTERM
+TimeoutStopSec=10
+
+# Standard output goes to journald (view with: journalctl -u nova)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nova
+
+[Install]
+WantedBy=multi-user.target

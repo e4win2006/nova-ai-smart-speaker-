@@ -1,0 +1,221 @@
+# ============================================================
+# Nova AI Smart Speaker — Main Configuration File
+# All settings here can be overridden by environment variables.
+# ============================================================
+
+nova:
+  name: "Nova"                    # Wake name used in responses
+  wake_phrase: "hey nova"         # Wake word phrase (lowercase)
+  version: "1.0.0"
+
+# ─── Audio Hardware ──────────────────────────────────────────
+audio:
+  # Input device index (-1 = let system choose default)
+  input_device_index: -1
+  # Output device index (-1 = let system choose default)
+  output_device_index: -1
+  # Sample rate in Hz (16000 is required for wake word + Whisper)
+  sample_rate: 16000
+  # Number of audio channels (1 = mono, recommended)
+  channels: 1
+  # Audio chunk size in frames
+  chunk_size: 1024
+  # Silence timeout: stop recording after this many seconds of silence
+  silence_timeout_sec: 2.0
+  # Maximum recording duration in seconds (safety limit)
+  max_record_sec: 30
+  # Volume level 0.0–1.0 for TTS playback
+  playback_volume: 0.9
+  # Duck microphone during TTS playback to avoid self-triggering
+  duck_during_playback: true
+
+# ─── Wake Word ───────────────────────────────────────────────
+wakeword:
+  # Engine: "openwakeword" | "porcupine"
+  engine: "openwakeword"
+  # Detection threshold (0.0–1.0). Higher = fewer false positives.
+  threshold: 0.5
+  # Path to custom openWakeWord model (.tflite file).
+  # Leave empty to use built-in "hey_jarvis" model as a stand-in.
+  model_path: ""
+  # How many frames to process at once for wake word detection
+  inference_frames: 1280
+
+# ─── Speech-to-Text ──────────────────────────────────────────
+stt:
+  # Provider: "whisper" | "google" | "deepgram"
+  provider: "whisper"
+  whisper:
+    # Model size: tiny | base | small | medium | large-v3
+    # "base" is a good balance of speed and accuracy on Pi 5
+    model_size: "base"
+    # Use INT8 quantisation for faster inference on CPU
+    compute_type: "int8"
+    # Language code (leave empty for auto-detect)
+    language: "en"
+    # Run on "cpu" or "cuda" (Pi 5 uses cpu)
+    device: "cpu"
+  google:
+    language_code: "en-US"
+  deepgram:
+    language: "en-US"
+    model: "nova-2"
+
+# ─── AI Backend ──────────────────────────────────────────────
+ai:
+  # Provider: "gemini" | "openai" | "groq" | "local"
+  provider: "gemini"
+  gemini:
+    model: "gemini-3.6-flash"
+    max_tokens: 300
+    temperature: 0.7
+  groq:
+    # Fastest inference — great for voice (low latency)
+    # Available: groq/compound, groq/compound-mini, openai/gpt-oss-20b
+    model: "groq/compound-mini"
+    max_tokens: 300
+    temperature: 0.7
+    # Groq also serves Whisper for ultra-fast cloud STT
+    whisper_model: "whisper-large-v3-turbo"
+  local:
+    # LM Studio / Ollama — runs 100% offline on your network
+    base_url: "http://169.254.51.125:1234"
+    model: "qwen/qwen3-8b"
+    max_tokens: 300
+    temperature: 0.7
+  openai:
+    model: "gpt-4o-mini"
+    max_tokens: 300
+    temperature: 0.7
+  # System prompt — instructs the AI how to behave
+  system_prompt: |
+    You are Nova, a helpful and friendly AI voice assistant running on a
+    smart speaker. You are concise: give short, clear spoken answers
+    (1–3 sentences unless the user asks for more detail). You have full
+    built-in music streaming (supporting YouTube Music audio streams and
+    curated internet radio) and smart-home controls (lights, fan, TV, plugs,
+    sensors, news). You can stream songs, playlists, artists, and genres from
+    YouTube directly. If a user asks you to open YouTube, play music, or play
+    a song, you can play it directly via your music player. Avoid markdown,
+    bullet points, or special characters in your responses because they will
+    be read aloud.
+  # Maximum conversation turns to keep in context
+  context_max_turns: 10
+
+# ─── Text-to-Speech ──────────────────────────────────────────
+tts:
+  # Provider: "gtts" | "pyttsx3" | "elevenlabs"
+  provider: "gtts"
+  gtts:
+    language: "en"
+    slow: false
+    # TLD for accent variety: "com" (US), "co.uk" (UK), "com.au" (AU)
+    tld: "com"
+  pyttsx3:
+    # Speech rate in words per minute
+    rate: 175
+    # Volume 0.0–1.0
+    volume: 0.9
+    # Voice ID (leave empty for system default)
+    voice_id: ""
+  elevenlabs:
+    model_id: "eleven_monolingual_v1"
+    stability: 0.5
+    similarity_boost: 0.75
+
+# ─── Hardware ────────────────────────────────────────────────
+hardware:
+  # Set to false when developing on a non-Pi machine
+  gpio_enabled: true
+  led:
+    enabled: true
+    # LED type: "neopixel" | "single_gpio" | "none"
+    type: "neopixel"
+    # GPIO pin for NeoPixel data line (BCM numbering)
+    pin: 18
+    # Number of LEDs in the ring
+    count: 12
+    # LED brightness 0–255
+    brightness: 128
+  buttons:
+    mute:
+      enabled: true
+      # BCM GPIO pin number
+      pin: 17
+      # "pull_up" or "pull_down"
+      pull: "pull_up"
+    push_to_talk:
+      enabled: false
+      pin: 27
+      pull: "pull_up"
+    volume_up:
+      enabled: false
+      pin: 22
+      pull: "pull_up"
+    volume_down:
+      enabled: false
+      pin: 23
+      pull: "pull_up"
+
+# ─── Smart Home ──────────────────────────────────────────────
+smart_home:
+  # Enable the smart home tool system
+  enabled: true
+  # Which tools to load (comment out to disable individual tools)
+  enabled_tools:
+    - lights
+    - fan
+    - plugs
+    - tv
+    - sensors
+    - custom
+    - music
+    - news
+  # Home Assistant integration
+  home_assistant:
+    enabled: false
+    timeout_sec: 5
+
+# ─── Media & Local Music (MPD) ───────────────────────────────
+media:
+  # Enable local music playback and internet radio via MPD
+  enabled: true
+  engine: "mpd" # "mpd" or "mock"
+  mpd_host: "localhost"
+  mpd_port: 6600
+  music_dir: "~/music"
+  default_volume: 50
+  duck_volume: 15
+  # Duck mode: "duck" (drop to duck_volume) or "pause" (pause stream)
+  duck_mode: "duck"
+  # Autoplay: automatically queue and play related songs when a track ends
+  autoplay: true
+  # Free, reliable curated internet radio stations
+  radio_stations:
+    lofi: "https://stream.zeno.fm/f3wvbbqmdg8uv"
+    chill: "https://somafm.com/groovesalad256.pls"
+    jazz: "https://somafm.com/secretagent.pls"
+    classical: "https://icecast.wqxr.org/wqxr"
+    bbc: "http://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
+    npr: "https://npr-ice.streamguys1.com/live.mp3"
+    pop: "http://stream.zeno.fm/0r0xa792kwzuv"
+
+# ─── Privacy & Storage ───────────────────────────────────────
+privacy:
+  # Store audio recordings to disk (disabled by default)
+  store_audio: false
+  # Log conversation text to disk (disabled by default)
+  save_conversations: false
+  # Where to save conversations if enabled
+  conversation_log_path: "~/nova_conversations"
+
+# ─── Reliability ─────────────────────────────────────────────
+reliability:
+  # Seconds to wait before retrying a failed API call
+  api_retry_delay_sec: 2
+  # Maximum number of API retry attempts
+  api_max_retries: 3
+  # Network timeout in seconds for API calls
+  api_timeout_sec: 15
+  # Watchdog: restart pipeline if stuck for this many seconds
+  watchdog_timeout_sec: 60
